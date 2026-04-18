@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 05</title>
+
+    <style>
+        .form-group {
+            margin: 10px 4px;
+        }
+
+        .form-group label {
+            display: block;
+        }
+
+        .error {
+            color: red;
+            display: none;
+        }
+
+        .invalid {
+            border: red 1px solid;
+        }
+
+        .valid {
+            border: green 1px solid;
+        }
+    </style>
+</head>
+
+<body>
+    <form>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="text" name="email" data-val="true" data-required="Введіть Email"
+                data-pattern="^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$" data-error-label="emailErrorLabel">
+            <span class="error" id="emailErrorLabel">Помилка</span>
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" data-val="true" data-required="Введіть пароль" id="password"
+                data-error-label="passwordErrorLabel">
+            <span class="error" id="passwordErrorLabel">Помилка</span>
+        </div>
+        <div class="form-group">
+            <label>Підтвердження пароля</label>
+            <input type="password" name="passwordConfirm" id="passwordConfirm" data-val="true"
+                data-required="Введіть підтвердження пароля" data-confirm="password"
+                data-error-label="passwordConfirmErrorLabel">
+            <span class="error" id="passwordConfirmErrorLabel">Помилка</span>
+        </div>
+<!-- ---------------------Номер кредитної картки------------------------- -->
+        <div class="form-group">
+            <label>Номер кредитної картки</label>
+            <!-- <input type="text" name="creditCard"> -->
+
+        <!--  + data-val="true" — щоб ваш JavaScript вибрав це поле для перевірки.
+                 data-pattern="..." — сюди вставте ваш вираз ^\\d{4} \\d{4} \\d{4} \\d{4}$.data-pattern="^\\d{4} \\d{4} \\d{4} \\d{4}$"     обов'язковий пробіл  між групами цифр
+  data-pattern="^\\d{4}\\s*\\d{4}\\s*\\d{4}\\s*\\d{4}$"  //Гнучкість (\s*)  користувач може вводити номер із будь-якою кількістю пробілів або взагалі без них 
+  data-required="Будь ласка, введіть номер вашої картки"   //Обов'язковість (data-required): Скрипт не дозволить відправити порожню форму завдяки   валідатору validators.required.  
+                 data-error-label="creditCardErrorLabel"   //— щоб скрипт знав, який саме елемент <span> показувати у разі помилки. -->
+
+            <input type="text" 
+            name="creditCard"
+     
+             data-val="true"       
+             data-pattern="^\d{4}\s*\d{4}\s*\d{4}\s*\d{4}$"    
+           data-required="Будь ласка, введіть номер вашої картки"   
+               data-error-label="creditCardErrorLabel">          
+            <span class="error" id="creditCardErrorLabel">Помилка</span>
+        </div>
+<!-- ---------------------------------------------- -->
+        <div class="form-group">
+            <input type="submit" value="Реєстрація">
+        </div>
+    </form>
+
+    <script>
+
+        /*
+        Завдання:
+        Застосовуючи підхід, реалізований у цьому сценарії, додайте валідацію для поля введення
+        "Номер кредитної картки". Поле введення має містити значення у форматі.
+        ХХХХ ХХХХ ХХХХ ХХХХ де X – це число від 0 до 9
+
+        Приклад створення регулярного виразу у коді:
+        let regex = new RegExp("\d{4}");
+        Щоб у рядку визначити метасимвол \d, символ слеш потрібно екранувати, додавши додатковий слеш.
+        Метасимвол \d у JS рядку має використовуватися як \\d.
+
+        */
+        const form = document.forms[0];
+
+        let elements = document.querySelectorAll("[data-val='true']");
+
+        elements.forEach(element => {
+            element.addEventListener("change", onChangeHandler);
+        });
+
+        form.addEventListener("submit", onSubmitHandler);
+
+        function onChangeHandler(e) {
+            const element = e.target;
+            if (element.tagName == "INPUT") {
+                validateElement(element);
+            }
+        }
+
+        function onSubmitHandler(e) {
+            for (let i = 0; i < form.elements.length; i++) {
+                const element = form.elements[i];
+                let valid = validateElement(element);
+                if (!valid) {
+                    e.preventDefault();
+                }
+            }
+        }
+
+        function validateElement(element) {
+            for (const key in validators) {
+                if (Object.hasOwnProperty.call(validators, key) && typeof validators[key] == "object") {
+
+                    if (element.dataset[key]) {
+                        const validator = validators[key];
+                        if (!validator.isValid(element))
+                            return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        let validators = {};
+
+        validators.validate = function (element, message, predicate) {
+            let errorLabel = document.querySelector("#" + element.dataset.errorLabel);
+            errorLabel.innerHTML = message;
+            errorLabel.style.display = "none";
+            element.classList.remove("valid");
+            element.classList.remove("invalid");
+
+            if (typeof predicate == "function" && predicate()) {
+                element.classList.add("valid");
+                return true;
+            }
+            else {
+                element.classList.add("invalid");
+                errorLabel.style.display = "block";
+                return false;
+            }
+        };
+
+        validators.required = {
+            isValid: function (element) {
+                let message = element.dataset.required;
+                return validators.validate(element, message, () => element.value.length > 0);
+            }
+        };
+
+        validators.pattern = {
+            isValid: function (element) {
+                let message = "Введене значення не відповідає шаблону";
+                let regex = new RegExp(element.dataset.pattern);
+                return validators.validate(element, message, () => regex.test(element.value));
+            }
+        };
+
+        validators.confirm = {
+            isValid: function (element) {
+                let message = "Значення не збігаються";
+                let confirmInput = document.querySelector("#" + element.dataset.confirm);
+                return validators.validate(element, message, () => element.value == confirmInput.value);
+            }
+        };
+// ----------------------------------
+// Знаходимо   поле
+let input = document.querySelector('input[name="creditCard"]');
+console.log(input);
+// Додаємо "слухача" події
+input.addEventListener('input', function() {
+    // Цей код спрацює щоразу, коли  вводиться символ
+    let userInput = input.value;
+    console.log("Ви ввели:", userInput);
+
+
+//   Беремо рядок-шаблон із атрибута data-pattern
+let patternString = input.dataset.pattern;
+console.log(patternString);   // шаблон
+// потрібно не просто порівняти їх, а перевірити, чи відповідає номер правилам шаблону.
+// Для цього в JavaScript використовується спеціальний інструмент — Регулярні вирази (RegExp).
+//  Щоб перевірка запрацювала, нам потрібно зробити два кроки:
+// Перетворити рядок patternString на об'єкт-детектор за допомогою new RegExp().
+// Використати метод .test(), щоб прогнати через цей детектор наш userInput.
+ let checker = new RegExp(patternString);  //взяли «мертвий» текст із HTML-атрибута і перетворили його на «живий» інструмент (об'єкт), який розуміє мову регулярних виразів.
+checker.test(userInput);   // запустили цей інструмент, передавши йому номер картки. Він просканував кожен символ і видав вердикт: true (підходить) або false (не підходить).
+
+ 
+console.log(checker.test(userInput));  // true (підходить) або false (не підходить).
+
+ 
+if ( checker.test(userInput)) {
+    console.log( true);    
+}else{ console.log(false);
+
+}
+//  let patternObject = new RegExp();
+// //  Тут patternObject — це "порожній" інструмент. Він нічого не шукає, тому його результат .test() зазвичай не дає корисної перевірки (він просто каже true майже на все, бо "нічого" є в будь-якому рядку).
+//   console.log( );    //  запис у консолі — /(?:)/ — це те, як JavaScript показує порожній регулярний вираз.
+//  console.log(patternObject);  //// Виведе /(?:)/
+//  patternObject.test(userInput);
+// 
+});
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 01</title>
+    <style>
+        .form-group {
+            margin: 4px;
+            height: 60px; /*використовувати фіксовану висоту для контейнерів .form-group, це спрацює чудово: місце під підказку залишиться зарезервованим всередині цих 60 пікселів, але сам текст зникне. */
+        }
+
+        .form-group label {
+            width: 75px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <form>
+        <div class="form-group">
+            <label>Логін</label>
+            <input type="text" name="login">
+            <span class="hint" id="loginHint">Ваш логін має складатися не менше ніж із 4 символів</span>
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password">
+            <span class="hint" id="passwordHint">Пароль має містити літери, цифри та спеціальний символ</span>
+        </div>
+
+        <div class="form-group">
+            <input type="submit" value="Зареєструватися">
+        </div>
+    </form>
+    <script>
+        /*
+        Завдання:
+    
+        
+    1. Під час натискання на кнопку "Зареєструватися" (не використовуючи події click) виведіть за допомогою alert
+        інформацію, яку ввів користувач у поля login і password.
+ */
+        const form = document.forms[0]; //document.forms[0] вибере першу (або єдину) форму на сторінці.
+        console.log(form);
+        
+//  onsubmit — це обробник події, який спрацьовує безпосередньо у елемента <form>, коли користувач намагається її відправити.натискає кнопку типу submit або клавішу Enter
+form.onsubmit = function(event) {
+    event.preventDefault(); // Зупиняємо відправку форми. Форми (<form>): при натисканні кнопки submit збирають дані та перезавантажують сторінку, щоб відправити їх на сервер.Якби ми не використали цей метод, то після натискання кнопки «Зареєструватися»:
+// 1.Браузер би миттєво перезавантажив сторінку.
+// 2.Наш скрипт не встиг би показати alert, або він би зник швидше, ніж ми його побачимо.
+// 3.Всі введені дані в полях просто б стерлися. 
+
+
+
+
+   let login = form.elements.login.value;  // зберігаємоЮ те що введено в поле логін
+    
+// document.forms[0] — ми звертаємося до першої форми на сторінці. 📄
+// .elements — це колекція всіх елементів керування всередині цієї форми (кнопки, текстові поля, випадаючі списки). 🏗️
+// .login — ми вибираємо конкретний елемент, у якого атрибут name="login". 🆔
+// .value — це найважливіша властивість. Вона містить поточний текст, який знаходиться "всередині" поля в цей момент. ✍️
+
+
+    let password = form.elements.password.value; // зберігаємоЮ те що введено
+    
+  alert("Логін: " + login + "\nПароль: " + password);    // \n  - це перехід на новий рядок
+
+  // Очищаємо форму
+    form.reset();
+};
+
+// -------------------------------
+  /*
+2. У момент, коли поле введення login отримує фокус, покажіть підказку, яка розташована у span#loginHint.   
+        У момент, коли фокус отримує поле введення password, – підказку span#passwordHint.
+    */     
+    
+    // Властивість  .style.display = "block" зробить підказку видимою, коли користувач натисне на поле .
+    // подія blur (втрата фокусу)
+
+// 1. Отримуємо посилання на елементи
+ 
+const loginInput = form.elements.login; console.log(loginInput);  // поле логіну
+
+const passInput = form.elements.password; console.log(passInput);
+
+const loginHint = document.getElementById("loginHint");console.log(loginHint);  //підказка для логіну
+const passHint = document.getElementById("passwordHint");console.log(passHint); //підказка для паролю
+// --------------------
+//  або
+// Приховуємо підказки на початку (елемент не просто стає прозорим — він перестає займати будь-яке місце в макеті сторінки.)
+ loginHint.style.display = "none";
+ passHint.style.display = "none";
+// --------------------------
+//або
+ // Початковий стан підказок (вони займають місце, але невидимі)
+ //   loginHint.style.visibility = "hidden";
+  //  passHint.style.visibility = "hidden";
+// ------------------------------
+
+
+
+// 2. Обробка події відправки форми (onsubmit)
+// form.onsubmit = function(event) {
+//     event.preventDefault(); // Зупиняємо перезавантаження сторінки
+//     alert("Логін: " + loginInput.value + "\nПароль: " + passInput.value);
+// };
+
+// 3. Логіка для підказок (focus та blur)
+loginInput.onfocus = () => loginHint.style.display = "block";
+loginInput.onblur = () => loginHint.style.display = "none";
+
+passInput.onfocus = () => passHint.style.display = "block";
+passInput.onblur = () => passHint.style.display = "none";
+
+
+    </script>
+</body>
+
+</html>
